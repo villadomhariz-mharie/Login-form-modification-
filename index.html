@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Student Login Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      position: relative;
+      overflow: hidden;
+    }
+
+    body::before, body::after {
+      content: '';
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.3;
+      animation: float 8s ease-in-out infinite;
+    }
+    body::before {
+      width: 400px; height: 400px;
+      background: #6c63ff;
+      top: -100px; left: -100px;
+    }
+    body::after {
+      width: 350px; height: 350px;
+      background: #ff6584;
+      bottom: -100px; right: -100px;
+      animation-delay: -4s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(30px) scale(1.05); }
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.07);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 24px;
+      padding: 48px 40px 40px;
+      width: 380px;
+      position: relative;
+      z-index: 10;
+      box-shadow: 0 25px 60px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.1);
+      animation: slideUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .badge {
+      display: inline-block;
+      background: linear-gradient(90deg, #6c63ff, #a78bfa);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 30px;
+      color: #ffffff;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      margin-bottom: 32px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,0.6);
+      margin-bottom: 8px;
+    }
+
+    input {
+      width: 100%;
+      padding: 14px 18px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      transition: border-color 0.2s, background 0.2s;
+      outline: none;
+    }
+    input::placeholder { color: rgba(255,255,255,0.3); }
+    input:focus {
+      border-color: #6c63ff;
+      background: rgba(108, 99, 255, 0.12);
+    }
+
+    .attempts-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+      align-items: center;
+    }
+    .attempts-label {
+      font-size: 12px;
+      color: rgba(255,255,255,0.45);
+      margin-right: 4px;
+      white-space: nowrap;
+    }
+    .dot {
+      width: 10px; height: 10px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.2);
+      transition: background 0.3s;
+    }
+    .dot.used { background: #ff6584; }
+    .dot.ok   { background: #4ade80; }
+
+    button {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #6c63ff, #a78bfa);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      letter-spacing: 0.5px;
+      transition: opacity 0.2s, transform 0.15s, box-shadow 0.2s;
+      box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+    }
+    button:hover:not(:disabled) { opacity: 0.92; transform: translateY(-1px); box-shadow: 0 8px 28px rgba(108,99,255,0.5); }
+    button:active:not(:disabled) { transform: translateY(0); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; box-shadow: none; }
+
+    #message {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 22px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      transition: all 0.3s;
+    }
+    #message.success {
+      background: rgba(74, 222, 128, 0.12);
+      color: #4ade80;
+      border: 1px solid rgba(74, 222, 128, 0.25);
+    }
+    #message.error {
+      background: rgba(255, 101, 132, 0.12);
+      color: #ff6584;
+      border: 1px solid rgba(255, 101, 132, 0.25);
+    }
+    #message.locked {
+      background: rgba(251, 191, 36, 0.12);
+      color: #fbbf24;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+    }
+    #message:empty { padding: 0; background: none; border: none; }
+
+    .shake { animation: shake 0.4s ease; }
+    @keyframes shake {
+      0%,100% { transform: translateX(0); }
+      20%     { transform: translateX(-8px); }
+      40%     { transform: translateX(8px); }
+      60%     { transform: translateX(-5px); }
+      80%     { transform: translateX(5px); }
+    }
+  </style>
+</head>
+<body>
+
+<div class="card" id="card">
+  <div class="badge">🎓 Academia</div>
+
+  <!-- TASK 4: Title -->
+  <h1>Student Login Portal</h1>
+  <p class="subtitle">Sign in to access your dashboard</p>
+
+  <div class="field">
+    <label for="username">Username</label>
+    <input type="text" id="username" placeholder="Enter your username" autocomplete="off">
+  </div>
+
+  <div class="field">
+    <label for="password">Password</label>
+    <input type="password" id="password" placeholder="Enter your password">
+  </div>
+
+  <!-- TASK 3: Visual attempt dots -->
+  <div class="attempts-bar">
+    <span class="attempts-label">Attempts:</span>
+    <div class="dot ok" id="d1"></div>
+    <div class="dot ok" id="d2"></div>
+    <div class="dot ok" id="d3"></div>
+  </div>
+
+  <!-- TASK 4: Styled button -->
+  <button id="loginBtn" onclick="login()">Sign In</button>
+  <button id="signoutBtn" onclick="signout()" style="display:none; margin-top:10px; background: rgba(255,255,255,0.12); box-shadow: none; border: 1px solid rgba(255,255,255,0.2);">Sign Out</button>
+  <div id="message"></div>
+</div>
+
+<script>
+  // TASK 1 & TASK 2: Credentials
+  const users = {
+    "mhariz":   "2004",
+    "admin":    "1234",
+    "student1": "1111",
+    "student2": "2222"
+  };
+
+  // TASK 3: Attempt limit setup
+  const MAX_ATTEMPTS = 3;
+  let attempts = 0;
+  let locked = false;
+
+  const dots = [
+    document.getElementById('d1'),
+    document.getElementById('d2'),
+    document.getElementById('d3')
+  ];
+
+  function updateDots() {
+    dots.forEach((dot, i) => {
+      dot.className = 'dot';
+      if (i < attempts) dot.classList.add('used');
+      else dot.classList.add('ok');
+    });
+  }
+
+  function setMessage(text, type) {
+    const el = document.getElementById('message');
+    el.textContent = text;
+    el.className = type;
+  }
+
+  function shakeCard() {
+    const card = document.getElementById('card');
+    card.classList.remove('shake');
+    void card.offsetWidth;
+    card.classList.add('shake');
+  }
+
+  function login() {
+    if (locked) return;
+
+    const user = document.getElementById('username').value.trim();
+    const pass = document.getElementById('password').value;
+
+    if (users[user] !== undefined && users[user] === pass) {
+      // TASK 5: Welcome message with username
+      setMessage("Welcome, " + user + "! 🎉", 'success');
+      document.getElementById('loginBtn').style.display = 'none';
+      document.getElementById('signoutBtn').style.display = 'block';
+    } else {
+      // TASK 3: Track failed attempts
+      attempts++;
+      updateDots();
+      shakeCard();
+
+      if (attempts >= MAX_ATTEMPTS) {
+        locked = true;
+        document.getElementById('loginBtn').disabled = true;
+        document.getElementById('username').disabled = true;
+        document.getElementById('password').disabled = true;
+        setMessage('🔒 Account Locked!', 'locked');
+      } else {
+        const remaining = MAX_ATTEMPTS - attempts;
+        setMessage("Invalid Username or Password! (" + remaining + " attempt" + (remaining !== 1 ? "s" : "") + " left)", 'error');
+      }
+    }
+  }
+
+  function signout() {
+    // Reset everything so another user can log in
+    attempts = 0;
+    locked = false;
+    document.getElementById('username').value = '';
+    document.getElementById('password').value = '';
+    document.getElementById('username').disabled = false;
+    document.getElementById('password').disabled = false;
+    document.getElementById('loginBtn').style.display = 'block';
+    document.getElementById('loginBtn').disabled = false;
+    document.getElementById('signoutBtn').style.display = 'none';
+    setMessage('', '');
+    updateDots();
+  }
+
+  // Allow pressing Enter to login
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !locked) login();
+  });
+</script>
+</body>
+</html>
